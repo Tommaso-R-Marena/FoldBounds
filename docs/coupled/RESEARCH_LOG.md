@@ -261,3 +261,14 @@ Rejected or deferred alternatives:
     remains, and it is re-derived exactly in CI.
 - **Decision 3: PR #96 stays in draft.** `REVIEW_PACKAGE.md` was added as a
   concise independent-review brief.
+
+## 2026-11-27: Immutable data references (owner instruction)
+- The archived HP benchmark data are now referenced primarily by the full
+  commit hash `5303e02cef49a04cd2098234497b1402fb3d10f2`, plus per-file git
+  blob ids and SHA-256 checksums in DATA_MANIFEST.json. The branch
+  `archive/cec-hp-benchmarks-20261113` is only a convenience pointer.
+  Retrieval by full SHA was verified from a fresh empty repository
+  (`git fetch --depth 1 origin <sha>`; checksum matched).
+- Earlier log entries keep their original short hashes as historical text.
+- PR #96 is frozen as the Phase I record. Only reference fixes like this one
+  are made.

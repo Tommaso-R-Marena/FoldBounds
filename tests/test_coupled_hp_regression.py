@@ -62,5 +62,8 @@ def test_manifest_lists_every_archived_file_with_checksums() -> None:
     }
     for entry in manifest["files"]:
         assert len(entry["sha256"]) == 64 and int(entry["bytes"]) > 0 and entry["generator"]
-    assert manifest["archive"]["commit"].startswith("5303e02")
+    full = "5303e02cef49a04cd2098234497b1402fb3d10f2"
+    assert manifest["archive"]["commit"] == full
+    assert manifest["archive"]["immutable_reference"]["commit"] == full
+    assert any(full in step for step in manifest["retrieve"])
     assert sum(e["data_rows"] for e in manifest["files"] if "oracle_" in e["path"]) == 71859

@@ -4,18 +4,23 @@
   "remote": "https://github.com/Tommaso-R-Marena/FoldBounds",
   "ref": "refs/heads/archive/cec-hp-benchmarks-20261113",
   "commit": "5303e02cef49a04cd2098234497b1402fb3d10f2",
-  "note": "A git tag was attempted first, but this session's git proxy refused tag refs; the archive is therefore a dedicated branch pointing at the original data commit. The owner may convert it to a tag. The commit is also an ancestor of the PR #96 branch."
+  "note": "A git tag was attempted first, but this session's git proxy refused tag refs; the archive is therefore a dedicated branch pointing at the original data commit. The owner may convert it to a tag. The commit is also an ancestor of the PR #96 branch.",
+  "immutable_reference": {
+   "commit": "5303e02cef49a04cd2098234497b1402fb3d10f2",
+   "note": "Primary, immutable reference. The archive branch name is only a convenience pointer; the commit hash and per-file git blob ids (files[].git_blob) identify the exact bytes even if the branch is renamed or deleted, as long as the commit is reachable from any ref (it is an ancestor of the PR #96 branch). Verified 2026-11-27: a fresh empty repository can fetch this commit by full SHA from GitHub."
+  }
  },
  "retrieve": [
-  "git fetch origin archive/cec-hp-benchmarks-20261113",
-  "git show FETCH_HEAD:experiments/coupled/results/<file>.csv > <file>.csv",
-  "sha256sum <file>.csv   # compare with files[].sha256"
+  "git fetch --depth 1 origin 5303e02cef49a04cd2098234497b1402fb3d10f2",
+  "git show 5303e02cef49a04cd2098234497b1402fb3d10f2:experiments/coupled/results/<file>.csv > <file>.csv",
+  "sha256sum <file>.csv   # must equal files[].sha256",
+  "# convenience alternative: git fetch origin archive/cec-hp-benchmarks-20261113 && git show FETCH_HEAD:experiments/coupled/results/<file>.csv"
  ],
  "environment": {
   "python": "3.13.18",
   "platform": "Linux x86_64 (4-core container)",
   "dependencies": "standard library only",
-  "code_commit": "5303e02 (src/foldbounds/coupled/, experiments/coupled/ unchanged since)"
+  "code_commit": "5303e02cef49a04cd2098234497b1402fb3d10f2 (src/foldbounds/coupled/ and experiments/coupled/ unchanged since)"
  },
  "files": [
   {
@@ -207,7 +212,7 @@
  ],
  "regeneration_verification": {
   "date": "2026-11-13",
-  "method": "All six files regenerated from the recorded generator commands (code unchanged since 5303e02), compared with the archive by experiments/coupled/verify_hp_archive.py, ignoring only the wall-clock column t_sec.",
+  "method": "All six files regenerated from the recorded generator commands (code unchanged since 5303e02cef49a04cd2098234497b1402fb3d10f2), compared with the archive by experiments/coupled/verify_hp_archive.py, ignoring only the wall-clock column t_sec.",
   "result": "VERIFIED: archive SHA-256/size/rows match for 6/6 files; regenerated rows differing from archive (excluding t_sec): 0 of 78,600 across all six files.",
   "per_file_differing_rows": {
    "oracle_n10.csv": 0,
