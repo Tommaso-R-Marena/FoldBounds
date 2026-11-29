@@ -87,7 +87,7 @@ The scanner rejects sorry, admit, new explicit axioms and implemented_by
 in the FoldBounds Lean modules. This is a focused audit, not a universal
 guarantee about every dependency or third-party machine/runtime layer.
 
-**Gate hardening (2026-11).** `scripts/check_lean_sources.py` now handles two
+**Gate hardening (2026-11).** `scripts/check_lean_sources.py` now handles three
 cases it previously missed:
 - *Wrapped reports.* It parses `#print axioms` reports across Lean's wrapped
   continuation lines. Truncated, trailing-text and unrecognised reports fail
@@ -96,17 +96,53 @@ cases it previously missed:
   three authorised names exactly. Previously, an axiom on a continuation line,
   or a forged `axiom «Classical.choice» : False`, passed as "standard axioms
   only".
+- *Forged names that Lean prints raw* (found by the final adversarial review).
+  - Lean does not escape every name. It prints a name component containing `»`
+    raw, and prints macro-scoped names, `x✝` names and names whose root starts
+    with `#` or `?` without escaping.
+  - A metaprogram can add an axiom with no `axiom` keyword, named so that its
+    printed form contains `]` and a line break. Lean then ends the report early,
+    and the rest of the list, including `sorryAx`, lands on a line the old
+    parser skipped. One real variant is pure ASCII.
+  - Now every line of the log must belong to a report, and the log may contain
+    only printable ASCII and `\n`. Lines are split on `\n` only.
 
-Regression tests, including real Lean output of both exploits, are in
-`tests/test_check_lean_sources.py`.
+Regression tests are in `tests/test_check_lean_sources.py`. They include real
+Lean output of every exploit, stored byte-exact in `tests/fixtures/axiom_gate/`.
+Real logs still pass: the 50-report log of this tree, and the 296-report log of
+the integration tree.
+
+Declaration names must be ASCII: letters, digits and `_ . ' ! ?`. A non-ASCII
+name, such as one with a subscript, fails closed and cannot be audited by this
+script.
 
 Remaining documented limits, each to be strengthened only by a separately
 reviewed change:
-1. the source scan is non-recursive and skips `scripts/*.lean`;
-2. `native_decide` is caught only through audited declarations;
-3. only declarations listed in `AxiomAudit.lean` are audited;
-4. the name check relies on Lean's printer rendering non-standard names
-   distinctly.
+1. The source scan is non-recursive and skips `scripts/*.lean`.
+2. `native_decide` is caught only through audited declarations.
+3. Only declarations listed in `AxiomAudit.lean` are audited. The required
+   minimum of 34 entries predates the current 50.
+4. The gate parses Lean's *printed* output, not `Name` values. Its defence
+   against forged names is a reviewed argument about what the printer can
+   emit, not a proof. The premise of the earlier wording, that non-standard
+   names always render distinctly, is false on Lean 4.28.
+5. The printed output can itself be forged. An imported module can override
+   `#print axioms` (`@[command_elab Lean.Parser.Command.printAxioms]`) and
+   print a clean report for any declaration. No log parser can detect this.
+6. The kernel check can be skipped. `set_option debug.skipKernelTC true` with
+   `addDecl` produces an unchecked theorem, possibly of `False`, whose report
+   says it depends on no axioms.
+7. The source scan is lexical. It misses:
+   - `axiom` separated from its name by a comment;
+   - a direct `sorryAx` term;
+   - `implemented_by` inside an attribute list, or added with `attribute [...]`;
+   - declarations created by metaprograms.
+8. CI pipes Lean through `tee` without `pipefail`, so Lean's own exit status
+   is not checked.
+
+Limits 4 to 6 need an out-of-band auditor that reads the compiled environment
+and compares `Name` values, and a kernel replay. That is being developed
+separately.
 
 ## Reproduction
 
