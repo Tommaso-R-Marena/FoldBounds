@@ -1,0 +1,15 @@
+'FoldBounds.P.framing1' depends on axioms: [propext]
+ »]
+'FoldBounds.P.framing2' depends on axioms: [propext]
+ ._hyg.1]
+'FoldBounds.P.framing3' depends on axioms: [propext]
+ .x✝]
+'FoldBounds.P.framing4' depends on axioms: [propext] »]
+'FoldBounds.P.control' depends on axioms: [«propext]
+ foo»]
+'FoldBounds.P.Z₁' does not depend on any axioms
+'FoldBounds.Q.hidden' depends on axioms: [propext,
+ propext]
+ », sorryAx, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'FoldBounds.HygHide.t' depends on axioms: [propext]
+ ._hyg.1, sorryAx]
